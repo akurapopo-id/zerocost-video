@@ -1,0 +1,16 @@
+{
+  "manifest_version": 3,
+  "name": "Video Maker",
+  "version": "0.1.0",
+  "description": "Turn one title into a faceless narrated video: script and voice in Google AI Studio, images in Google Flow, rendering on your Mac.",
+  "permissions": ["sidePanel", "tabs", "scripting", "debugger", "storage"],
+  "host_permissions": [
+    "https://aistudio.google.com/*",
+    "https://flow.google.com/*",
+    "https://studio.youtube.com/*",
+    "http://127.0.0.1:5757/*"
+  ],
+  "background": { "service_worker": "background.js", "type": "module" },
+  "side_panel": { "default_path": "sidepanel.html" },
+  "action": { "default_title": "Video Maker" }
+}

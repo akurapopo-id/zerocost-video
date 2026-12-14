@@ -1,0 +1,22 @@
+{
+  "name": "zerocost-video-server",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Local server for ZeroCost Video: silence trimming, Whisper transcription, scene splitting, subtitles and ffmpeg rendering.",
+  "scripts": {
+    "start": "node src/index.js"
+  },
+  "dependencies": {
+    "@napi-rs/canvas": "^0.1.65",
+    "express": "^4.21.2"
+  },
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/akurapopo-id/zerocost-video.git"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

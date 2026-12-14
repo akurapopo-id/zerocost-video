@@ -1,0 +1,18 @@
+# macOS
+.DS_Store
+
+# Dependencies
+node_modules/
+
+# Whisper models (download separately, see README)
+models/*
+!models/.gitkeep
+
+# Your video projects (scripts, audio, images, renders)
+projects/*
+!projects/.gitkeep
+
+# Local media and logs
+*.mp4
+*.log
+.env

@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Video Maker</title>
+  <link rel="stylesheet" href="sidepanel.css" />
+</head>
+<body>
+  <header>
+    <h1>Video Maker</h1>
+    <span id="server-status" class="pill">Memeriksa…</span>
+  </header>
+
+  <!-- Pilih / buat proyek -->
+  <section class="card" id="card-project">
+    <div class="row">
+      <select id="project-select"><option value="">— Proyek baru —</option></select>
+    </div>
+
+    <div id="new-project">
+      <label>Ide video
+        <textarea id="idea" rows="2" placeholder="Contoh: misteri tanah Jawa zaman dulu"></textarea>
+      </label>
+      <button id="btn-titles" class="secondary">Kembangkan judul (AI Studio)</button>
+      <div id="title-options" class="choices"></div>
+      <label>Judul <input id="title" placeholder="Judul video" /></label>
+      <label>Gaya visual <span id="style-name" class="chosen"></span></label>
+      <div id="style-gallery" class="gallery"></div>
+      <div class="grid2">
+        <label>Rasio
+          <select id="aspect"><option value="16:9">16:9 YouTube</option><option value="9:16">9:16 Reels/TikTok</option><option value="1:1">1:1</option></select>
+        </label>
+        <label>Durasi
+          <select id="duration"><option value="30">30 detik</option><option value="60" selected>1 menit</option><option value="90">1,5 menit</option><option value="120">2 menit</option><option value="180">3 menit</option><option value="300">5 menit</option><option value="600">10 menit</option></select>
+        </label>
+        <label>Gaya narasi <select id="narration"></select></label>
+        <label>Bahasa <select id="language"></select></label>
+        <label>Pergantian gambar
+          <select id="sceneSec"><option value="3" selected>Tiap kalimat (kalimat &gt;6 dtk dibelah)</option><option value="5">Lebih hemat (kalimat &gt;8 dtk dibelah)</option></select>
+        </label>
+      </div>
+      <label>Nama suara
+        <div class="row nowrap">
+          <select id="voiceName" class="voice-select"></select>
+          <button id="btn-voices" class="ghost small-btn" title="Ambil daftar suara dari AI Studio">↻</button>
+        </div>
+      </label>
+      <label>Gaya membaca (opsional)
+        <input id="voiceStyle" placeholder="Kosong = ditulis AI Studio bersama naskah" />
+      </label>
+      <div id="estimate" class="muted small"></div>
+      <button id="btn-create" class="primary">Buat proyek</button>
+    </div>
+  </section>
+
+  <div id="workspace" hidden>
+    <section class="card">
+      <div class="row space">
+        <strong id="ws-title"></strong>
+        <span id="ws-meta" class="muted"></span>
+      </div>
+      <button id="btn-auto" class="primary big">▶ Jalankan otomatis</button>
+      <button id="btn-stop" class="danger" hidden>■ Berhenti</button>
+      <p class="muted small">Menjalankan semua langkah yang belum selesai: naskah → suara → scene → prompt → gambar → render. Thumbnail dan unggah YouTube lewat tombolnya masing-masing.</p>
+      <div class="row space">
+        <span id="delete-hint" class="muted small"></span>
+        <button id="btn-delete" class="ghost danger-text">Hapus proyek</button>
+      </div>
+    </section>
+
+    <!-- 1. Naskah -->
+    <section class="card">
+      <h2><span class="step" id="st-script">1</span> Naskah</h2>
+      <button id="btn-script" class="secondary">Tulis naskah (AI Studio)</button>
+      <label>Naskah <textarea id="script" rows="8"></textarea></label>
+      <label>Tokoh utama (untuk gambar) <input id="character" /></label>
+      <button id="btn-save-script" class="ghost">Simpan perubahan</button>
+    </section>
+
+    <!-- 2. Suara -->
+    <section class="card">
+      <h2><span class="step" id="st-voice">2</span> Suara</h2>
+      <label>Nama suara
+        <div class="row nowrap">
+          <select id="voiceNameEdit" class="voice-select"></select>
+          <button id="btn-voices-edit" class="ghost small-btn" title="Ambil daftar suara dari AI Studio">↻</button>
+        </div>
+      </label>
+      <label>Gaya membaca <input id="voiceStyleEdit" placeholder="Contoh: Bacakan dengan suara pria dewasa yang hangat dan pelan" /></label>
+      <p class="muted small">Perubahan berlaku saat Anda klik "Buat suara" lagi.</p>
+      <div class="row">
+        <button id="btn-voice" class="secondary">Buat suara (AI Studio)</button>
+        <label class="file">atau unggah<input type="file" id="voice-file" accept="audio/*" /></label>
+      </div>
+      <div id="voice-info" class="muted small"></div>
+      <audio id="voice-audio" controls hidden></audio>
+    </section>
+
+    <!-- 3. Scene & gambar -->
+    <section class="card">
+      <h2><span class="step" id="st-images">3</span> Scene &amp; gambar</h2>
+      <div class="row">
+        <button id="btn-prompts" class="secondary">Tulis prompt scene (AI Studio)</button>
+        <button id="btn-images" class="secondary">Buat gambar (Flow)</button>
+      </div>
+      <div id="scene-info" class="muted small"></div>
+      <div id="scenes" class="scenes"></div>
+    </section>
+
+    <!-- 4. Render -->
+    <section class="card">
+      <h2><span class="step" id="st-render">4</span> Render</h2>
+      <div class="row">
+        <label class="file">Musik latar (opsional)<input type="file" id="music-file" accept="audio/*" /></label>
+        <span id="music-info" class="muted small"></span>
+      </div>
+      <label>Volume musik <input type="range" id="musicVolume" min="0" max="0.5" step="0.01" value="0.15" /></label>
+
+      <label>Gaya subtitle <span id="sub-name" class="chosen"></span></label>
+      <div id="sub-preview" class="sub-preview"><img id="sub-preview-bg" /><img id="sub-preview-fg" /></div>
+      <div id="sub-gallery" class="gallery sub"></div>
+      <div class="grid2">
+        <label>Font <select id="subtitleFont"></select></label>
+        <label>Posisi
+          <select id="subtitlePosition"><option value="bawah">Bawah</option><option value="tengah">Tengah</option><option value="atas">Atas</option></select>
+        </label>
+        <label>Ukuran
+          <select id="subtitleSize"><option value="kecil">Kecil</option><option value="sedang">Sedang</option><option value="besar">Besar</option></select>
+        </label>
+        <label>Huruf kapital
+          <select id="subtitleUppercase"><option value="true">Ya</option><option value="false">Tidak</option></select>
+        </label>
+      </div>
+      <button id="btn-render" class="primary">Render video</button>
+      <div class="progress"><div id="render-bar"></div></div>
+      <div id="render-info" class="muted small"></div>
+      <div class="row">
+        <a id="link-video" target="_blank" hidden>Buka video</a>
+        <a id="link-srt" target="_blank" hidden>Unduh .srt</a>
+      </div>
+    </section>
+
+  <!-- 5. Thumbnail -->
+  <section class="card" id="card-thumb">
+    <h2><span class="step" id="st-thumb">5</span> Thumbnail</h2>
+    <div class="row">
+      <button id="btn-thumb-ideas" class="secondary">Buat ide thumbnail (AI Studio)</button>
+      <button id="btn-thumb-images" class="secondary">Buat gambar latar (Flow)</button>
+    </div>
+    <div id="thumb-info" class="muted small"></div>
+
+    <div id="thumb-preview" class="thumb-preview"><img id="thumb-preview-img" alt="" /></div>
+
+    <label>Gambar latar</label>
+    <div id="thumb-bgs" class="gallery thumbs"></div>
+
+    <label>Teks</label>
+    <div id="thumb-texts" class="choices"></div>
+    <label>Teks sendiri (opsional)
+      <input id="thumb-custom" placeholder="Kosongkan untuk memakai pilihan di atas" />
+    </label>
+    <p class="muted small">Kata di dalam [kurung siku] menjadi kata kunci berwarna, contoh: RAJA [PEMAKAN] MANUSIA</p>
+
+    <label>Gaya teks <span id="thumb-style-name" class="chosen"></span></label>
+    <div id="thumb-styles" class="gallery sub"></div>
+    <div class="grid2">
+      <label>Posisi teks
+        <select id="thumb-position"><option value="kiri">Kiri</option><option value="kanan">Kanan</option><option value="atas">Atas</option><option value="bawah">Bawah</option></select>
+      </label>
+      <label>Ukuran teks
+        <select id="thumb-size"><option value="sedang">Sedang</option><option value="besar">Besar</option><option value="raksasa">Raksasa</option></select>
+      </label>
+    </div>
+    <button id="btn-thumb-save" class="primary">Simpan thumbnail</button>
+    <div id="thumb-saved" class="muted small"></div>
+    <a id="link-thumb" target="_blank" hidden>Buka thumbnail</a>
+  </section>
+
+  <!-- 6. YouTube -->
+  <section class="card" id="card-youtube">
+    <h2><span class="step" id="st-youtube">6</span> YouTube</h2>
+    <label>Channel YouTube (berlaku untuk semua proyek)
+      <input id="yt-channel" placeholder="https://studio.youtube.com/channel/UC…" />
+    </label>
+    <button id="btn-yt-meta" class="secondary">Buat judul &amp; deskripsi (AI Studio)</button>
+    <label>Judul YouTube <span id="yt-title-count" class="muted small"></span>
+      <input id="yt-title" maxlength="100" />
+    </label>
+    <label>Deskripsi <textarea id="yt-description" rows="6"></textarea></label>
+    <label>Tag (pisahkan dengan koma) <input id="yt-tags" /></label>
+    <div class="grid2">
+      <label>Visibilitas
+        <select id="yt-visibility">
+          <option value="private">Pribadi</option>
+          <option value="unlisted">Tidak publik</option>
+          <option value="public">Publik</option>
+          <option value="schedule">Dijadwalkan</option>
+        </select>
+      </label>
+      <label id="yt-schedule-wrap" hidden>Tayang pada
+        <input type="datetime-local" id="yt-schedule" />
+      </label>
+    </div>
+    <p class="muted small">Video diunggah ke akun Google yang sedang login di Chrome ini. Tanda "konten sintetis/AI" dan "bukan untuk anak-anak" dipilih otomatis.</p>
+    <button id="btn-yt-upload" class="primary">Unggah ke YouTube</button>
+    <div id="yt-info" class="muted small"></div>
+    <a id="link-yt" target="_blank" hidden>Buka di YouTube</a>
+  </section>
+  </div>
+
+  <section class="card">
+    <h2>Log</h2>
+    <div id="log" class="log"></div>
+  </section>
+
+  <script type="module" src="sidepanel.js"></script>
+</body>
+</html>
